@@ -3,12 +3,14 @@ Fetch parkrun results for athlete 5332183, plot a time-series line chart,
 and save it as chart.png (referenced by README.md).
 """
 
+import math
 import re
 from datetime import date
 from pathlib import Path
 
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
 import requests
 from bs4 import BeautifulSoup
 
@@ -141,6 +143,8 @@ def plot_results(rows: list[tuple], output: Path = Path("chart.png"), y_min: flo
         return f"{m}:{s:02d}"
 
     ax.yaxis.set_major_formatter(plt.FuncFormatter(fmt_mins))
+    # Always label every whole minute from 19 up to the slowest time (rounded up)
+    ax.yaxis.set_major_locator(mticker.FixedLocator(range(19, math.ceil(max(all_times)) + 1)))
 
     ax.set_xlabel("Date")
     ax.set_ylabel("Time")
